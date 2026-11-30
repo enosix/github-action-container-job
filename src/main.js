@@ -1,6 +1,6 @@
 import * as core from '@actions/core';
-import { DefaultAzureCredential } from '@azure/identity';
 import { ContainerAppsAPIClient } from '@azure/arm-appcontainers';
+import { getAzureCredential } from './credential.js';
 import { generateJobName, logAzureErrorDetails } from './utils.js';
 import { getInputs } from './input.js';
 import { createJob, startJobExecution, pollJobExecution, deleteJob } from './job.js';
@@ -53,7 +53,7 @@ async function run() {
 
         // Authenticate with Azure
         core.info('Authenticating with Azure...');
-        const credential = new DefaultAzureCredential();
+        const credential = getAzureCredential();
         client = new ContainerAppsAPIClient(credential, subscriptionId);
 
         if (action === 'delete') {

@@ -87,7 +87,13 @@ The action respects the container's exit code - if the container exits with a no
 
 ## Authentication
 
-This action uses the [DefaultAzureCredential](https://learn.microsoft.com/en-us/javascript/api/@azure/identity/defaultazurecredential) from the Azure SDK, which supports authentication using `azure/login`
+This action uses the Azure CLI session from a preceding `azure/login` step
+([AzureCliCredential](https://learn.microsoft.com/en-us/javascript/api/@azure/identity/azureclicredential)).
+
+To use [DefaultAzureCredential](https://learn.microsoft.com/en-us/javascript/api/@azure/identity/defaultazurecredential)
+instead, set the `AZURE_TOKEN_CREDENTIALS` environment variable (for example `prod` or `ManagedIdentityCredential`).
+It is not the default because on GitHub-hosted runners it can pick up the runner VM's own managed identity, which
+belongs to a different tenant and fails with `InvalidAuthenticationTokenTenant`.
 
 ```yaml
 - name: Azure Login
@@ -103,6 +109,7 @@ This action uses the [DefaultAzureCredential](https://learn.microsoft.com/en-us/
     environment-name: my-container-env
     image: myimage:latest
 ```
+
 ## Private Container Registries
 
 ### GitHub Container Registry (ghcr.io)

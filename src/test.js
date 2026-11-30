@@ -4,6 +4,8 @@ import { sleep, generateJobName, parseCommand, normalizeAzureLocation } from './
 import { parseJsonInput, getInput } from './input.js';
 import { shouldDumpJobLogs } from './main.js';
 import { shouldFetchJobLogs } from './post.js';
+import { AzureCliCredential, DefaultAzureCredential } from '@azure/identity';
+import { getAzureCredential } from './credential.js';
 
 // Helper to set INPUT_ env var name mapping like GitHub Actions
 function setInputEnv(inputName, value) {
@@ -122,6 +124,23 @@ describe('main', () => {
             assert.strictEqual(shouldFetchJobLogs('true', 'failed-job'), true);
             assert.strictEqual(shouldFetchJobLogs('false', 'successful-job'), false);
             assert.strictEqual(shouldFetchJobLogs('true', ''), false);
+        });
+    });
+
+    describe('getAzureCredential', () => {
+        it('uses the Azure CLI login by default', () => {
+            delete process.env.AZURE_TOKEN_CREDENTIALS;
+            assert.ok(getAzureCredential() instanceof AzureCliCredential);
+        });
+
+        it('ignores a blank AZURE_TOKEN_CREDENTIALS', () => {
+            process.env.AZURE_TOKEN_CREDENTIALS = '  ';
+            assert.ok(getAzureCredential() instanceof AzureCliCredential);
+        });
+
+        it('uses DefaultAzureCredential when AZURE_TOKEN_CREDENTIALS is set', () => {
+            process.env.AZURE_TOKEN_CREDENTIALS = 'AzureCliCredential';
+            assert.ok(getAzureCredential() instanceof DefaultAzureCredential);
         });
     });
 });
