@@ -7,8 +7,8 @@ import * as path from 'node:path';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { DefaultArtifactClient } from '@actions/artifact';
-import { DefaultAzureCredential } from '@azure/identity';
 import { LogsQueryClient } from '@azure/monitor-query-logs';
+import { getAzureCredential } from './credential.js';
 
 /**
  * Log additional detail from an Azure SDK RestError (statusCode, code, details, raw response body).
@@ -86,7 +86,7 @@ export async function dumpJobLogs(workspaceId, jobName, executionName) {
     try {
         core.info('Querying container job logs from Log Analytics...');
         
-        const credential = new DefaultAzureCredential();
+        const credential = getAzureCredential();
         const logsClient = new LogsQueryClient(credential);
         
         const safeJobName = jobName.replaceAll('\\', '\\\\').replaceAll('"', String.raw`\"`);
